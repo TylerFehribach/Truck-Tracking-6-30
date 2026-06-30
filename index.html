@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PlantTrack Trailer Visibility Demo</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#dbe3ef;
+  --accent:#2563eb;--accent2:#1e40af;--success:#16a34a;--danger:#dc2626;--warning:#f59e0b;
+  --soft-blue:#eff6ff;--soft-green:#ecfdf5;--soft-red:#fef2f2;--soft-yellow:#fffbeb;
+  --shadow:0 18px 45px rgba(15,23,42,.14);--radius:22px
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#dbeafe,#f8fafc 45%,#eef2ff);color:var(--text);min-height:100vh}
+header{background:linear-gradient(135deg,#0f172a,#1e3a8a);color:white;padding:22px 18px 58px}
+.wrap,main{max-width:1180px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:30px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900}
+.brand-mark{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.15);display:grid;place-items:center;border:1px solid rgba(255,255,255,.22)}
+.pill{border:1px solid rgba(255,255,255,.24);color:#dbeafe;padding:8px 12px;border-radius:999px;font-size:13px;background:rgba(255,255,255,.08)}
+h1{margin:0 0 10px;font-size:clamp(30px,5vw,56px);letter-spacing:-1.6px;line-height:1.03}
+.hero-sub{margin:0;max-width:820px;color:#dbeafe;font-size:18px;line-height:1.55}
+main{margin-top:-34px;padding:0 18px 42px}
+.screen{display:none}.screen.active{display:block}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.metric,.panel,.tile{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.metric{padding:17px}.clickable-metric{cursor:pointer;transition:.15s}.clickable-metric:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 24px 55px rgba(15,23,42,.18)}.metric .label{color:var(--muted);font-size:13px;margin-bottom:8px}.metric .value{font-size:30px;font-weight:900;letter-spacing:-1px}.metric .sub{color:var(--muted);font-size:13px;margin-top:4px}
+.home-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
+.tile-grid{display:grid;grid-template-columns:1fr;gap:14px}
+.tile{padding:22px;cursor:pointer;display:grid;grid-template-columns:70px 1fr auto;gap:16px;align-items:center;transition:.15s}
+.tile:hover{transform:translateY(-2px);border-color:#93c5fd;box-shadow:0 24px 55px rgba(15,23,42,.18)}
+.icon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--soft-blue);color:var(--accent);font-size:29px}
+.tile h2{margin:0 0 5px;font-size:25px;letter-spacing:-.5px}.tile p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}.arrow{font-size:30px;color:var(--accent);font-weight:900}
+.panel{padding:20px;margin-bottom:18px}.panel-header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:16px}.panel h2{margin:0;font-size:25px;letter-spacing:-.6px}.panel h3{margin:0 0 8px;font-size:18px}.helper{color:var(--muted);line-height:1.5;margin:6px 0 0;font-size:14px}
+.quick-list{display:grid;gap:10px;margin-top:14px}.quick-item{display:flex;gap:10px;padding:12px;border:1px solid var(--border);border-radius:16px;background:#f8fafc}.quick-num{width:26px;height:26px;border-radius:999px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:900;flex:0 0 auto}
+.flow-layout{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}.step-list{display:grid;gap:10px}.step-item{display:flex;gap:12px;padding:13px;border-radius:16px;border:1px solid var(--border);background:#f8fafc}.step-item.current{border-color:#93c5fd;background:var(--soft-blue)}.step-item.done{border-color:#bbf7d0;background:var(--soft-green)}.step-num{width:30px;height:30px;border-radius:999px;display:grid;place-items:center;background:#e2e8f0;color:#475569;font-weight:900;flex:0 0 auto}.current .step-num{background:var(--accent);color:white}.done .step-num{background:var(--success);color:white}.step-title{font-weight:900}.step-desc{font-size:13px;color:var(--muted);line-height:1.35;margin-top:3px}
+.work-card{background:white;border:1px solid var(--border);border-radius:20px;padding:20px}
+label{display:block;margin-bottom:8px;font-weight:900;font-size:14px}input,select{width:100%;border:1px solid var(--border);border-radius:14px;padding:14px;font-size:17px;background:white;outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(37,99,235,.15)}
+.input-row{display:grid;gap:12px;margin-bottom:14px}.two{grid-template-columns:1fr 1fr}.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:14px;padding:13px 16px;font-size:15px;font-weight:900;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}.primary{background:var(--accent);color:white}.secondary{background:#e2e8f0;color:var(--text)}.success{background:var(--success);color:white}.danger{background:var(--danger);color:white}.warning{background:var(--warning);color:#111827}.ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.status{border-radius:16px;padding:13px 15px;font-weight:800;margin-top:14px;background:var(--soft-blue);color:#1e40af;border:1px solid #bfdbfe}.status.good{background:var(--soft-green);color:#166534;border-color:#bbf7d0}.status.bad{background:var(--soft-red);color:#991b1b;border-color:#fecaca}.status.warn{background:var(--soft-yellow);color:#92400e;border-color:#fde68a}
+.active-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:17px;padding:14px;margin-bottom:16px}.badge{display:inline-flex;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900;background:#e0ecff;color:#1e3a8a;white-space:nowrap}.badge.green{background:#dcfce7;color:#166534}.badge.red{background:#fee2e2;color:#991b1b}.badge.gray{background:#e5e7eb;color:#374151}.badge.yellow{background:#fef3c7;color:#92400e}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px}table{width:100%;min-width:850px;border-collapse:collapse;background:white}th,td{padding:12px;text-align:left;border-bottom:1px solid #edf2f7;font-size:14px;vertical-align:top}th{background:#f8fafc;color:#475569;font-size:12px;text-transform:uppercase;letter-spacing:.05em}.mono{font-family:Consolas,Monaco,"Courier New",monospace;font-size:13px}.hidden{display:none!important}
+.scan-tip{background:#f8fafc;border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:14px}.scan-tip strong{display:block;margin-bottom:4px}.scan-tip span{font-size:13px;color:var(--muted)}
+.scanner-video-wrap{position:relative;background:#020617;border-radius:18px;overflow:hidden;aspect-ratio:4/3;margin:12px 0}video{width:100%;height:100%;object-fit:cover;background:#020617;display:block}.scan-frame{position:absolute;inset:22%;border:3px solid rgba(255,255,255,.92);border-radius:16px;box-shadow:0 0 0 999px rgba(2,6,23,.34);pointer-events:none}.scan-line{position:absolute;left:24%;right:24%;top:50%;height:2px;background:#ef4444;pointer-events:none}.notice{background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;padding:12px;border-radius:14px;font-size:13px;line-height:1.45}
+footer{color:var(--muted);text-align:center;font-size:13px;padding:20px}
+@media(max-width:960px){.metric-grid,.home-layout,.flow-layout,.two{grid-template-columns:1fr}.tile{grid-template-columns:58px 1fr}.arrow{display:none}.topbar{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="topbar"><div class="brand"><div class="brand-mark">▦</div><div>PlantTrack</div></div><div class="pill">Trailer • Pallet • Dock Visibility Demo</div></div><h1 id="pageTitle">What do you want to do?</h1><p class="hero-sub" id="pageSubtitle">Pick a workflow. The app guides the user one step at a time so the scan process is easy to follow and easy to explain.</p></div></header>
+<main>
+<section class="metric-grid"><div class="metric clickable-metric" data-go="open"><div class="label">Open trailers</div><div class="value" id="openMetric">0</div><div class="sub">Click to drill down</div></div><div class="metric clickable-metric" data-go="loaded"><div class="label">Loaded trailers</div><div class="value" id="loadedMetric">0</div><div class="sub">Click to drill down</div></div><div class="metric clickable-metric" data-go="unloaded"><div class="label">Unloaded pallets</div><div class="value" id="removedMetric">0</div><div class="sub">Click to drill down</div></div><div class="metric clickable-metric" data-go="audit"><div class="label">Audit events</div><div class="value" id="eventsMetric">0</div><div class="sub">Click to drill down</div></div></section>
+
+<section id="homeScreen" class="screen active">
+<div class="home-layout">
+<div class="tile-grid">
+<article class="tile" data-go="track"><div class="icon">⌕</div><div><h2>Track Trailer</h2><p>Find a trailer or pallet and see current contents, movement history, and the latest scan.</p></div><div class="arrow">→</div></article>
+<article class="tile" data-go="load"><div class="icon">⬆</div><div><h2>Load Trailer</h2><p>Open a trailer, scan pallets in, review the load, then close it for tracking.</p></div><div class="arrow">→</div></article>
+<article class="tile" data-go="unload"><div class="icon">⬇</div><div><h2>Unload Trailer</h2><p>Select a trailer, scan pallets off, assign the destination, and keep a clean audit trail.</p></div><div class="arrow">→</div></article>
+</div>
+<div class="panel">
+<h2>Demo Walkthrough</h2><p class="helper">Use the barcode sheet to start from a blank session. Load a trailer first, then track or unload it after scan records exist.</p>
+<div class="quick-list"><div class="quick-item"><div class="quick-num">1</div><div><strong>Track first</strong><br><span class="helper">After loading, search your trailer or pallet ID to show visibility.</span></div></div><div class="quick-item"><div class="quick-num">2</div><div><strong>Load next</strong><br><span class="helper">Load <b>TR-C300</b> with <b>PAL-C001</b>, <b>PAL-C002</b>, and <b>PAL-C003</b>.</span></div></div><div class="quick-item"><div class="quick-num">3</div><div><strong>Unload last</strong><br><span class="helper">Unload a pallet from a trailer you already loaded and show the audit record.</span></div></div></div>
+<div class="btn-row"><button class="secondary" id="addDemoBtn">Add Demo Data</button><button class="secondary" id="exportBtn">Export CSV</button><button class="secondary" id="printBtn">Print Report</button><button class="danger" id="resetBtn">Clear All Data</button></div>
+</div>
+</div>
+</section>
+
+<section id="loadScreen" class="screen"><div class="panel"><div class="panel-header"><div><h2>Load Trailer</h2><p class="helper">One step at a time: trailer, pallets, review, close.</p></div><button class="ghost" data-go="home">← Home</button></div><div class="flow-layout"><aside class="step-list" id="loadSteps"></aside><div class="work-card">
+<div id="loadStep1"><h3>Step 1 - Identify trailer</h3><div class="scan-tip"><strong>Scan target: trailer barcode</strong><span>Example: TR-C300</span></div><div class="input-row two"><div><label>Employee</label><input id="loadEmployee" value="DEMOUSER" /></div><div><label>Dock door</label><input id="loadDoor" value="DOOR-12" /></div></div><div class="input-row"><div><label>Trailer / Load ID</label><input id="loadTrailer" placeholder="Scan or type TR-C300" /></div></div><div class="btn-row"><button class="primary" id="openLoadTrailerBtn">Continue to Pallet Scan</button><button class="secondary" id="cameraLoadTrailerBtn">Camera Scan</button></div></div>
+<div id="loadStep2" class="hidden"><div class="active-card"><div><strong id="loadActiveTitle">Active trailer</strong><p class="helper" id="loadActiveDetail">Ready to scan pallets.</p></div><span class="badge green">Loading</span></div><h3>Step 2 - Scan pallets into trailer</h3><div class="scan-tip"><strong>Scan target: pallet barcode</strong><span>Each pallet is assigned to the active trailer immediately.</span></div><div class="input-row"><div><label>Pallet / HU / LPN</label><input id="loadPallet" placeholder="Scan or type PAL-C001" /></div></div><div class="btn-row"><button class="success" id="loadPalletBtn">Add Pallet to Trailer</button><button class="secondary" id="cameraLoadPalletBtn">Camera Scan</button><button class="primary" id="reviewLoadBtn">Review Load →</button></div></div>
+<div id="loadStep3" class="hidden"><h3>Step 3 - Review before close</h3><p class="helper">Confirm the trailer contents below.</p><div class="table-wrap"><table><thead><tr><th>Status</th><th>Trailer</th><th>Pallet</th><th>Door</th><th>Employee</th><th>Timestamp</th></tr></thead><tbody id="loadReviewBody"></tbody></table></div><div class="btn-row"><button class="secondary" id="backToPalletsBtn">← Add More Pallets</button><button class="warning" id="closeLoadTrailerBtn">Close Trailer</button></div></div>
+<div id="loadStep4" class="hidden"><h3>Step 4 - Load complete</h3><div class="status good" id="loadCompleteMessage">Trailer closed.</div><div class="btn-row"><button class="primary" data-go="track">Track This Trailer</button><button class="secondary" data-go="load">Load Another Trailer</button><button class="ghost" data-go="home">Home</button></div></div>
+<div id="loadStatus" class="status">Start by scanning or entering a trailer barcode.</div>
+</div></div></div></section>
+
+<section id="unloadScreen" class="screen"><div class="panel"><div class="panel-header"><div><h2>Unload Trailer</h2><p class="helper">Find a trailer, scan pallets off, and record where they went.</p></div><button class="ghost" data-go="home">← Home</button></div><div class="flow-layout"><aside class="step-list" id="unloadSteps"></aside><div class="work-card">
+<div id="unloadStep1"><h3>Step 1 - Select trailer</h3><div class="scan-tip"><strong>Scan target: trailer barcode</strong><span>Example: TR-A100</span></div><div class="input-row two"><div><label>Employee</label><input id="unloadEmployee" value="DEMOUSER" /></div><div><label>Default unload location</label><input id="unloadLocation" value="STAGE-A01" /></div></div><div class="input-row"><div><label>Trailer / Load ID</label><input id="unloadTrailer" placeholder="Scan or type TR-A100" /></div></div><div class="btn-row"><button class="primary" id="findUnloadTrailerBtn">Continue to Unload Scan</button><button class="secondary" id="cameraUnloadTrailerBtn">Camera Scan</button></div></div>
+<div id="unloadStep2" class="hidden"><div class="active-card"><div><strong id="unloadActiveTitle">Trailer selected</strong><p class="helper" id="unloadActiveDetail">Ready to unload pallets.</p></div><span class="badge yellow">Unloading</span></div><h3>Step 2 - Scan pallet off trailer</h3><div class="scan-tip"><strong>Scan target: pallet barcode</strong><span>The pallet must currently be loaded on this trailer.</span></div><div class="input-row"><div><label>Pallet / HU / LPN</label><input id="unloadPallet" placeholder="Scan or type PAL-A001" /></div></div><div class="input-row two"><div><label>Reason</label><select id="unloadReason"><option>Normal unload</option><option>Wrong trailer</option><option>Quality hold</option><option>Shortage pull</option><option>Damage check</option></select></div><div><label>Move to</label><input id="unloadMoveTo" value="STAGE-A01" /></div></div><div class="btn-row"><button class="warning" id="unloadPalletBtn">Unload Pallet</button><button class="secondary" id="cameraUnloadPalletBtn">Camera Scan</button><button class="primary" id="reviewUnloadBtn">Review Remaining →</button></div></div>
+<div id="unloadStep3" class="hidden"><h3>Step 3 - Review remaining trailer contents</h3><div class="table-wrap"><table><thead><tr><th>Status</th><th>Trailer</th><th>Pallet</th><th>Door/Location</th><th>Employee</th><th>Timestamp</th></tr></thead><tbody id="unloadReviewBody"></tbody></table></div><div class="btn-row"><button class="secondary" id="backToUnloadBtn">← Unload More</button><button class="primary" data-go="track">Track Trailer</button><button class="ghost" data-go="home">Home</button></div></div>
+<div id="unloadStatus" class="status">Start by finding a trailer.</div>
+</div></div></div></section>
+
+<section id="trackScreen" class="screen"><div class="panel"><div class="panel-header"><div><h2>Track Trailer / Pallet</h2><p class="helper">Search by trailer, pallet, dock door, employee, status, or action.</p></div><button class="ghost" data-go="home">← Home</button></div><div class="input-row two"><div><label>Search</label><input id="trackSearch" placeholder="Try TR-A100 or PAL-A001" /></div><div><label>View</label><select id="trackFilter"><option value="contents">Trailer Contents</option><option value="trailers">Trailer Summary</option><option value="history">Audit History</option></select></div></div><div class="btn-row"><button class="secondary" id="trackDemoBtn">Add Demo Data</button><button class="secondary" id="trackExportBtn">Export CSV</button><button class="secondary" id="trackPrintBtn">Print Report</button></div></div>
+<div class="panel"><div id="trackContentsView"><h2>Trailer Contents</h2><p class="helper">Loaded and unloaded pallet records.</p><div class="table-wrap"><table><thead><tr><th>Status</th><th>Trailer</th><th>Pallet</th><th>Location/Door</th><th>Employee</th><th>Timestamp</th><th>Note</th></tr></thead><tbody id="contentsBody"></tbody></table></div></div><div id="trackTrailerView" class="hidden"><h2>Trailer Summary</h2><div class="table-wrap"><table><thead><tr><th>Trailer</th><th>Status</th><th>Door</th><th>Opened By</th><th>Opened</th><th>Closed</th><th>Loaded Pallets</th></tr></thead><tbody id="summaryBody"></tbody></table></div></div><div id="trackHistoryView" class="hidden"><h2>Audit History</h2><div class="table-wrap"><table><thead><tr><th>Time</th><th>Action</th><th>Trailer</th><th>Pallet</th><th>Location/Door</th><th>Employee</th><th>Note</th></tr></thead><tbody id="historyBody"></tbody></table></div></div></div></section>
+
+
+<section id="loadedScreen" class="screen">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Loaded Trailers</h2>
+        <p class="helper">Trailers that currently have pallets loaded. Click a trailer to drill into pallet details.</p>
+      </div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trailer</th>
+            <th>Status</th>
+            <th>Door</th>
+            <th>Loaded Pallets</th>
+            <th>Opened By</th>
+            <th>Last Activity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="loadedTrailersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="loadedTrailerDetailPanel" class="panel hidden">
+    <div class="panel-header">
+      <div>
+        <h2 id="loadedTrailerDetailTitle">Trailer Detail</h2>
+        <p class="helper" id="loadedTrailerDetailSub">Pallets currently loaded on this trailer.</p>
+      </div>
+      <button class="secondary" id="closeLoadedDetailBtn" type="button">Back to Loaded Trailers</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Pallet</th>
+            <th>Location/Door</th>
+            <th>Employee</th>
+            <th>Timestamp</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="loadedTrailerDetailBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="trackLoadedTrailerBtn" type="button">Open in Track Trailer</button>
+      <button class="warning" id="unloadLoadedTrailerBtn" type="button">Unload This Trailer</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="openScreen" class="screen">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Open Trailers</h2>
+        <p class="helper">Trailers that are currently open and available for more scanning.</p>
+      </div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Trailer</th>
+            <th>Door</th>
+            <th>Opened By</th>
+            <th>Opened</th>
+            <th>Loaded Pallets</th>
+            <th>Last Activity</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="openTrailersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="openTrailerDetailPanel" class="panel hidden">
+    <div class="panel-header">
+      <div>
+        <h2 id="openTrailerDetailTitle">Open Trailer Detail</h2>
+        <p class="helper" id="openTrailerDetailSub">Pallets currently loaded on this open trailer.</p>
+      </div>
+      <button class="secondary" id="closeOpenDetailBtn" type="button">Back to Open Trailers</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Pallet</th>
+            <th>Location/Door</th>
+            <th>Employee</th>
+            <th>Timestamp</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="openTrailerDetailBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="trackOpenTrailerBtn" type="button">Open in Track Trailer</button>
+      <button class="warning" id="unloadOpenTrailerBtn" type="button">Unload This Trailer</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="unloadedScreen" class="screen">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Unloaded Pallets</h2>
+        <p class="helper">Pallets that have been removed or unloaded from trailers.</p>
+      </div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pallet</th>
+            <th>Trailer</th>
+            <th>Move To</th>
+            <th>Employee</th>
+            <th>Timestamp</th>
+            <th>Reason</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="unloadedPalletsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="unloadedPalletDetailPanel" class="panel hidden">
+    <div class="panel-header">
+      <div>
+        <h2 id="unloadedPalletDetailTitle">Pallet Detail</h2>
+        <p class="helper" id="unloadedPalletDetailSub">Movement history for this pallet.</p>
+      </div>
+      <button class="secondary" id="closeUnloadedDetailBtn" type="button">Back to Unloaded Pallets</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Action</th>
+            <th>Trailer</th>
+            <th>Location/Door</th>
+            <th>Employee</th>
+            <th>Note</th>
+          </tr>
+        </thead>
+        <tbody id="unloadedPalletDetailBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="trackUnloadedPalletBtn" type="button">Open in Track Trailer</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="auditScreen" class="screen">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <h2>Audit Events</h2>
+        <p class="helper">Every timestamped event captured by the system. Click an event to drill into context.</p>
+      </div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+    <div class="input-row two">
+      <div>
+        <label>Filter audit events</label>
+        <input id="auditSearch" placeholder="Search trailer, pallet, action, employee, location" />
+      </div>
+      <div>
+        <label>Event type</label>
+        <select id="auditTypeFilter">
+          <option value="">All events</option>
+          <option value="OPEN">Open / Select</option>
+          <option value="LOAD">Load</option>
+          <option value="UNLOAD">Unload</option>
+          <option value="CLOSE">Close</option>
+          <option value="FAILED">Exceptions / Failed</option>
+          <option value="BLOCKED">Blocked duplicates</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Action</th>
+            <th>Trailer</th>
+            <th>Pallet</th>
+            <th>Location/Door</th>
+            <th>Employee</th>
+            <th>Note</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="auditEventsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div id="auditEventDetailPanel" class="panel hidden">
+    <div class="panel-header">
+      <div>
+        <h2 id="auditEventDetailTitle">Audit Event Detail</h2>
+        <p class="helper" id="auditEventDetailSub">Context for the selected scan event.</p>
+      </div>
+      <button class="secondary" id="closeAuditDetailBtn" type="button">Back to Audit Events</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <tbody id="auditEventDetailBody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button class="primary" id="trackAuditTrailerBtn" type="button">Open Trailer in Track</button>
+      <button class="secondary" id="trackAuditPalletBtn" type="button">Open Pallet in Track</button>
+    </div>
+  </div>
+</section>
+
+<section id="scannerPanel" class="panel hidden"><div class="panel-header"><div><h2>Camera Scanner</h2><p class="helper">Works best from HTTPS, such as GitHub Pages. Manual typing remains available.</p></div><button class="danger" id="stopScannerBtn">Stop Camera</button></div><div class="notice" id="scannerNotice">Starting camera. Approve permission if prompted.</div><div class="scanner-video-wrap"><video id="scannerVideo" muted playsinline></video><div class="scan-frame"></div><div class="scan-line"></div></div><div class="input-row two"><div><label>Scan target</label><select id="scannerTarget"><option value="loadTrailer">Load: Trailer</option><option value="loadPallet">Load: Pallet</option><option value="unloadTrailer">Unload: Trailer</option><option value="unloadPallet">Unload: Pallet</option></select></div><div><label>Camera</label><select id="cameraSelect"></select></div></div><div class="btn-row"><button class="secondary" id="switchCameraBtn">Switch Camera</button></div></section>
+</main><footer>PlantTrack demo - proof of concept. For production, connect this workflow to SAP/WMS/TMS and a database.</footer>
+<script type="module">
+import { BrowserMultiFormatReader } from "https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/+esm";
+const state={screen:'home',loadStep:1,unloadStep:1,activeLoadTrailer:'',activeUnloadTrailer:'',trailers:{},movements:[],history:[],scannerControls:null,codeReader:null,devices:[],currentDeviceId:'',lastScan:'',lastScanAt:0};
+const $=id=>document.getElementById(id);
+const els={pageTitle:$('pageTitle'),pageSubtitle:$('pageSubtitle'),homeScreen:$('homeScreen'),loadScreen:$('loadScreen'),unloadScreen:$('unloadScreen'),trackScreen:$('trackScreen'),loadedScreen:$('loadedScreen'),openScreen:$('openScreen'),unloadedScreen:$('unloadedScreen'),auditScreen:$('auditScreen'),loadedScreen:$('loadedScreen'),openScreen:$('openScreen'),unloadedScreen:$('unloadedScreen'),auditScreen:$('auditScreen'),openMetric:$('openMetric'),loadedMetric:$('loadedMetric'),removedMetric:$('removedMetric'),eventsMetric:$('eventsMetric'),addDemoBtn:$('addDemoBtn'),exportBtn:$('exportBtn'),printBtn:$('printBtn'),resetBtn:$('resetBtn'),loadSteps:$('loadSteps'),loadStep1:$('loadStep1'),loadStep2:$('loadStep2'),loadStep3:$('loadStep3'),loadStep4:$('loadStep4'),loadEmployee:$('loadEmployee'),loadDoor:$('loadDoor'),loadTrailer:$('loadTrailer'),loadPallet:$('loadPallet'),openLoadTrailerBtn:$('openLoadTrailerBtn'),loadPalletBtn:$('loadPalletBtn'),reviewLoadBtn:$('reviewLoadBtn'),backToPalletsBtn:$('backToPalletsBtn'),closeLoadTrailerBtn:$('closeLoadTrailerBtn'),loadStatus:$('loadStatus'),loadActiveTitle:$('loadActiveTitle'),loadActiveDetail:$('loadActiveDetail'),loadReviewBody:$('loadReviewBody'),loadCompleteMessage:$('loadCompleteMessage'),unloadSteps:$('unloadSteps'),unloadStep1:$('unloadStep1'),unloadStep2:$('unloadStep2'),unloadStep3:$('unloadStep3'),unloadEmployee:$('unloadEmployee'),unloadLocation:$('unloadLocation'),unloadTrailer:$('unloadTrailer'),unloadPallet:$('unloadPallet'),unloadReason:$('unloadReason'),unloadMoveTo:$('unloadMoveTo'),findUnloadTrailerBtn:$('findUnloadTrailerBtn'),unloadPalletBtn:$('unloadPalletBtn'),reviewUnloadBtn:$('reviewUnloadBtn'),backToUnloadBtn:$('backToUnloadBtn'),unloadStatus:$('unloadStatus'),unloadActiveTitle:$('unloadActiveTitle'),unloadActiveDetail:$('unloadActiveDetail'),unloadReviewBody:$('unloadReviewBody'),trackSearch:$('trackSearch'),trackFilter:$('trackFilter'),trackDemoBtn:$('trackDemoBtn'),trackExportBtn:$('trackExportBtn'),trackPrintBtn:$('trackPrintBtn'),trackContentsView:$('trackContentsView'),trackTrailerView:$('trackTrailerView'),trackHistoryView:$('trackHistoryView'),contentsBody:$('contentsBody'),summaryBody:$('summaryBody'),historyBody:$('historyBody'),scannerPanel:$('scannerPanel'),scannerVideo:$('scannerVideo'),scannerNotice:$('scannerNotice'),scannerTarget:$('scannerTarget'),cameraSelect:$('cameraSelect'),switchCameraBtn:$('switchCameraBtn'),stopScannerBtn:$('stopScannerBtn'),cameraLoadTrailerBtn:$('cameraLoadTrailerBtn'),cameraLoadPalletBtn:$('cameraLoadPalletBtn'),cameraUnloadTrailerBtn:$('cameraUnloadTrailerBtn'),cameraUnloadPalletBtn:$('cameraUnloadPalletBtn')};
+function clean(v){return String(v||'').trim().toUpperCase()}function now(){return new Date().toLocaleString()}function setStatus(el,msg,type='info'){el.textContent=msg;el.className='status';if(type==='good')el.classList.add('good');if(type==='bad')el.classList.add('bad');if(type==='warn')el.classList.add('warn')}
+function setNotice(msg,type='info'){els.scannerNotice.textContent=msg;els.scannerNotice.style.background=type==='good'?'#ecfdf5':type==='bad'?'#fef2f2':'#fff7ed';els.scannerNotice.style.color=type==='good'?'#166534':type==='bad'?'#991b1b':'#9a3412';els.scannerNotice.style.borderColor=type==='good'?'#bbf7d0':type==='bad'?'#fecaca':'#fed7aa'}
+function emp(flow){return clean(flow==='unload'?els.unloadEmployee.value:els.loadEmployee.value)||'UNKNOWN'}function loc(flow){return flow==='unload'?(clean(els.unloadMoveTo.value||els.unloadLocation.value)||'UNKNOWN'):(clean(els.loadDoor.value)||'UNKNOWN')}
+function hist(action,trailer,pallet,location,employee,note){state.history.push({time:now(),action,trailer,pallet:pallet||'',location:location||'',employee:employee||'',note:note||''})}
+function createTrailer(trailer,door,employee){if(!state.trailers[trailer]){state.trailers[trailer]={trailer,status:'Open',door,openedBy:employee,openedAt:now(),closedAt:''};hist('OPEN TRAILER',trailer,'',door,employee,'Trailer/load opened.')}else if(state.trailers[trailer].status==='Closed'){state.trailers[trailer].status='Open';state.trailers[trailer].closedAt='';state.trailers[trailer].door=door;hist('REOPEN TRAILER',trailer,'',door,employee,'Trailer reopened.')}else hist('SELECT TRAILER',trailer,'',door,employee,'Trailer selected.')}
+function loadedFor(t){return state.movements.filter(r=>r.trailer===t&&r.status==='Loaded')}function loadedAnywhere(p){return state.movements.find(r=>r.pallet===p&&r.status==='Loaded')}
+function openLoadTrailer(){const trailer=clean(els.loadTrailer.value),door=clean(els.loadDoor.value)||'UNKNOWN',employee=emp('load');if(!trailer){setStatus(els.loadStatus,'Scan or enter a trailer barcode first.','bad');return false}createTrailer(trailer,door,employee);state.activeLoadTrailer=trailer;els.loadTrailer.value='';state.loadStep=2;setStatus(els.loadStatus,'Trailer '+trailer+' opened. Now scan pallets.','good');render();setTimeout(()=>els.loadPallet.focus(),50);return true}
+function loadPallet(){const pallet=clean(els.loadPallet.value),trailer=state.activeLoadTrailer,door=clean(els.loadDoor.value)||'UNKNOWN',employee=emp('load');if(!trailer){setStatus(els.loadStatus,'Open a trailer before loading pallets.','bad');return false}if(!pallet){setStatus(els.loadStatus,'Scan or enter a pallet barcode.','bad');return false}const dup=loadedAnywhere(pallet);if(dup){hist('BLOCKED DUPLICATE',trailer,pallet,door,employee,'Already loaded on '+dup.trailer+'.');setStatus(els.loadStatus,'Blocked duplicate: '+pallet+' is already loaded on '+dup.trailer+'.','bad');els.loadPallet.value='';render();return false}state.movements.push({status:'Loaded',trailer,pallet,location:door,employee,time:now(),note:'Loaded to trailer'});hist('LOAD PALLET',trailer,pallet,door,employee,'Pallet loaded.');els.loadPallet.value='';setStatus(els.loadStatus,'Loaded '+pallet+' onto '+trailer+'.','good');render();return true}
+function reviewLoad(){if(!state.activeLoadTrailer){setStatus(els.loadStatus,'Open a trailer first.','bad');return}state.loadStep=3;setStatus(els.loadStatus,'Review trailer contents before closing.');render()}
+function closeLoadTrailer(){const t=state.activeLoadTrailer;if(!t)return;const count=loadedFor(t).length;state.trailers[t].status='Closed';state.trailers[t].closedAt=now();hist('CLOSE TRAILER',t,'',state.trailers[t].door,emp('load'),'Closed with '+count+' loaded pallet(s).');state.loadStep=4;els.loadCompleteMessage.textContent='Trailer '+t+' closed with '+count+' loaded pallet(s).';state.activeLoadTrailer='';render()}
+function findUnloadTrailer(){const t=clean(els.unloadTrailer.value);if(!t){setStatus(els.unloadStatus,'Scan or enter a trailer first.','bad');return false}if(!state.trailers[t]){setStatus(els.unloadStatus,'Trailer '+t+' does not exist yet. Refresh demo data or load it first.','bad');return false}state.activeUnloadTrailer=t;els.unloadTrailer.value='';state.unloadStep=2;setStatus(els.unloadStatus,'Trailer '+t+' selected. Now scan pallets to unload.','good');render();setTimeout(()=>els.unloadPallet.focus(),50);return true}
+function unloadPallet(){const t=state.activeUnloadTrailer,p=clean(els.unloadPallet.value),location=loc('unload'),employee=emp('unload'),reason=els.unloadReason.value;if(!t){setStatus(els.unloadStatus,'Find a trailer first.','bad');return false}if(!p){setStatus(els.unloadStatus,'Scan or enter a pallet barcode.','bad');return false}const match=state.movements.find(r=>r.trailer===t&&r.pallet===p&&r.status==='Loaded');if(!match){hist('UNLOAD FAILED',t,p,location,employee,'Pallet not currently loaded on this trailer.');setStatus(els.unloadStatus,p+' is not currently loaded on '+t+'.','bad');els.unloadPallet.value='';render();return false}match.status='Unloaded';match.location=location;match.employee=employee;match.time=now();match.note=reason;hist('UNLOAD PALLET',t,p,location,employee,reason);els.unloadPallet.value='';setStatus(els.unloadStatus,'Unloaded '+p+' from '+t+' to '+location+'.','good');render();return true}
+function badge(s){const x=clean(s);if(x==='LOADED'||x==='OPEN')return '<span class="badge green">'+s+'</span>';if(x==='UNLOADED'||x==='CLOSED')return '<span class="badge gray">'+s+'</span>';if(x.includes('FAILED')||x.includes('BLOCKED'))return '<span class="badge red">'+s+'</span>';return '<span class="badge yellow">'+s+'</span>'}function td(v,c=''){return '<td class="'+c+'">'+String(v||'')+'</td>'}
+function match(row){const q=clean(els.trackSearch.value);return !q||Object.values(row).some(v=>clean(v).includes(q))}
+function renderSteps(){const ls=[['Identify Trailer','Scan the trailer/load barcode.'],['Scan Pallets','Assign pallets to trailer.'],['Review Load','Verify before closeout.'],['Close Trailer','Lock and track the load.']];els.loadSteps.innerHTML=ls.map((s,i)=>{const n=i+1,cls=n<state.loadStep?'done':n===state.loadStep?'current':'';return '<div class="step-item '+cls+'"><div class="step-num">'+(n<state.loadStep?'✓':n)+'</div><div><div class="step-title">'+s[0]+'</div><div class="step-desc">'+s[1]+'</div></div></div>'}).join('');[els.loadStep1,els.loadStep2,els.loadStep3,els.loadStep4].forEach((el,i)=>el.classList.toggle('hidden',i+1!==state.loadStep));const t=state.activeLoadTrailer;if(t){els.loadActiveTitle.textContent=t;els.loadActiveDetail.textContent=(state.trailers[t]?.door||'')+' • '+loadedFor(t).length+' loaded pallet(s)'}
+const us=[['Select Trailer','Find the trailer to unload.'],['Scan Pallet Off','Unload to location.'],['Review Remaining','Confirm what is left.']];els.unloadSteps.innerHTML=us.map((s,i)=>{const n=i+1,cls=n<state.unloadStep?'done':n===state.unloadStep?'current':'';return '<div class="step-item '+cls+'"><div class="step-num">'+(n<state.unloadStep?'✓':n)+'</div><div><div class="step-title">'+s[0]+'</div><div class="step-desc">'+s[1]+'</div></div></div>'}).join('');[els.unloadStep1,els.unloadStep2,els.unloadStep3].forEach((el,i)=>el.classList.toggle('hidden',i+1!==state.unloadStep));const ut=state.activeUnloadTrailer;if(ut){els.unloadActiveTitle.textContent=ut;els.unloadActiveDetail.textContent=loadedFor(ut).length+' pallet(s) still loaded'}}
+function renderTables(){const lt=state.activeLoadTrailer||Object.keys(state.trailers).at(-1)||'',lr=state.movements.filter(r=>r.trailer===lt).slice().reverse();els.loadReviewBody.innerHTML=lr.length?lr.map(r=>'<tr>'+td(badge(r.status))+td(r.trailer,'mono')+td(r.pallet,'mono')+td(r.location,'mono')+td(r.employee,'mono')+td(r.time)+'</tr>').join(''):'<tr><td colspan="6">No pallets loaded yet.</td></tr>';const ur=loadedFor(state.activeUnloadTrailer);els.unloadReviewBody.innerHTML=ur.length?ur.map(r=>'<tr>'+td(badge(r.status))+td(r.trailer,'mono')+td(r.pallet,'mono')+td(r.location,'mono')+td(r.employee,'mono')+td(r.time)+'</tr>').join(''):'<tr><td colspan="6">No pallets remain loaded on this trailer.</td></tr>';
+const view=els.trackFilter.value;els.trackContentsView.classList.toggle('hidden',view!=='contents');els.trackTrailerView.classList.toggle('hidden',view!=='trailers');els.trackHistoryView.classList.toggle('hidden',view!=='history');const c=state.movements.filter(match).slice().reverse();els.contentsBody.innerHTML=c.length?c.map(r=>'<tr>'+td(badge(r.status))+td(r.trailer,'mono')+td(r.pallet,'mono')+td(r.location,'mono')+td(r.employee,'mono')+td(r.time)+td(r.note)+'</tr>').join(''):'<tr><td colspan="7">No matching pallet records.</td></tr>';const tr=Object.values(state.trailers).filter(match);els.summaryBody.innerHTML=tr.length?tr.map(t=>'<tr>'+td(t.trailer,'mono')+td(badge(t.status))+td(t.door,'mono')+td(t.openedBy,'mono')+td(t.openedAt)+td(t.closedAt||'-')+td(loadedFor(t.trailer).length)+'</tr>').join(''):'<tr><td colspan="7">No matching trailer records.</td></tr>';const h=state.history.filter(match).slice().reverse();els.historyBody.innerHTML=h.length?h.map(x=>'<tr>'+td(x.time)+td(badge(x.action))+td(x.trailer,'mono')+td(x.pallet,'mono')+td(x.location,'mono')+td(x.employee,'mono')+td(x.note)+'</tr>').join(''):'<tr><td colspan="7">No matching history records.</td></tr>'}
+
+let selectedLoadedTrailer = '';
+
+function lastActivityForTrailer(trailer){
+  const related = state.history.filter(h => h.trailer === trailer);
+  return related.length ? related[related.length - 1].time : '';
+}
+
+function renderLoadedTrailers(){
+  const body = document.getElementById('loadedTrailersBody');
+  const detailPanel = document.getElementById('loadedTrailerDetailPanel');
+  const detailTitle = document.getElementById('loadedTrailerDetailTitle');
+  const detailSub = document.getElementById('loadedTrailerDetailSub');
+  const detailBody = document.getElementById('loadedTrailerDetailBody');
+  if(!body) return;
+
+  const trailers = Object.values(state.trailers)
+    .map(t => ({...t, loadedCount: loadedFor(t.trailer).length, lastActivity: lastActivityForTrailer(t.trailer)}))
+    .filter(t => t.loadedCount > 0)
+    .sort((a,b) => a.trailer.localeCompare(b.trailer));
+
+  body.innerHTML = trailers.length ? trailers.map(t =>
+    '<tr>' +
+      td(t.trailer, 'mono') +
+      td(badge(t.status)) +
+      td(t.door, 'mono') +
+      td(t.loadedCount) +
+      td(t.openedBy, 'mono') +
+      td(t.lastActivity || t.openedAt) +
+      td('<button class="primary drill-btn" data-trailer="' + t.trailer + '" type="button">View Pallets</button>') +
+    '</tr>'
+  ).join('') : '<tr><td colspan="7">No trailers currently have loaded pallets. Use Load Trailer first.</td></tr>';
+
+  if(selectedLoadedTrailer){
+    const trailer = state.trailers[selectedLoadedTrailer];
+    const rows = loadedFor(selectedLoadedTrailer);
+    if(!trailer || !rows.length){
+      selectedLoadedTrailer = '';
+      detailPanel.classList.add('hidden');
+      return;
+    }
+    detailTitle.textContent = selectedLoadedTrailer;
+    detailSub.textContent = rows.length + ' pallet(s) currently loaded • ' + (trailer.door || 'No door');
+    detailBody.innerHTML = rows.map(r =>
+      '<tr>' +
+        td(badge(r.status)) +
+        td(r.pallet, 'mono') +
+        td(r.location, 'mono') +
+        td(r.employee, 'mono') +
+        td(r.time) +
+        td(r.note) +
+      '</tr>'
+    ).join('');
+    detailPanel.classList.remove('hidden');
+  } else {
+    detailPanel.classList.add('hidden');
+  }
+}
+
+
+
+let selectedOpenTrailer = '';
+let selectedUnloadedPallet = '';
+let selectedAuditIndex = null;
+
+function renderOpenTrailers(){
+  const body = document.getElementById('openTrailersBody');
+  const detailPanel = document.getElementById('openTrailerDetailPanel');
+  if(!body) return;
+
+  const trailers = Object.values(state.trailers)
+    .filter(t => t.status === 'Open')
+    .map(t => ({...t, loadedCount: loadedFor(t.trailer).length, lastActivity: lastActivityForTrailer(t.trailer)}))
+    .sort((a,b) => a.trailer.localeCompare(b.trailer));
+
+  body.innerHTML = trailers.length ? trailers.map(t =>
+    '<tr>' +
+      td(t.trailer, 'mono') +
+      td(t.door, 'mono') +
+      td(t.openedBy, 'mono') +
+      td(t.openedAt) +
+      td(t.loadedCount) +
+      td(t.lastActivity || t.openedAt) +
+      td('<button class="primary open-drill-btn" data-trailer="' + t.trailer + '" type="button">View Trailer</button>') +
+    '</tr>'
+  ).join('') : '<tr><td colspan="7">No trailers are currently open.</td></tr>';
+
+  if(selectedOpenTrailer){
+    const trailer = state.trailers[selectedOpenTrailer];
+    const rows = loadedFor(selectedOpenTrailer);
+    if(!trailer || trailer.status !== 'Open'){
+      selectedOpenTrailer = '';
+      detailPanel.classList.add('hidden');
+      return;
+    }
+    document.getElementById('openTrailerDetailTitle').textContent = selectedOpenTrailer;
+    document.getElementById('openTrailerDetailSub').textContent = rows.length + ' pallet(s) currently loaded • ' + (trailer.door || 'No door');
+    document.getElementById('openTrailerDetailBody').innerHTML = rows.length ? rows.map(r =>
+      '<tr>' +
+        td(badge(r.status)) +
+        td(r.pallet, 'mono') +
+        td(r.location, 'mono') +
+        td(r.employee, 'mono') +
+        td(r.time) +
+        td(r.note) +
+      '</tr>'
+    ).join('') : '<tr><td colspan="6">This trailer is open but has no loaded pallets yet.</td></tr>';
+    detailPanel.classList.remove('hidden');
+  } else {
+    detailPanel.classList.add('hidden');
+  }
+}
+
+function renderUnloadedPallets(){
+  const body = document.getElementById('unloadedPalletsBody');
+  const detailPanel = document.getElementById('unloadedPalletDetailPanel');
+  if(!body) return;
+
+  const rows = state.movements
+    .filter(r => r.status === 'Unloaded')
+    .slice()
+    .reverse();
+
+  body.innerHTML = rows.length ? rows.map(r =>
+    '<tr>' +
+      td(r.pallet, 'mono') +
+      td(r.trailer, 'mono') +
+      td(r.location, 'mono') +
+      td(r.employee, 'mono') +
+      td(r.time) +
+      td(r.note) +
+      td('<button class="primary unloaded-drill-btn" data-pallet="' + r.pallet + '" type="button">View History</button>') +
+    '</tr>'
+  ).join('') : '<tr><td colspan="7">No pallets have been unloaded yet.</td></tr>';
+
+  if(selectedUnloadedPallet){
+    const historyRows = state.history.filter(h => h.pallet === selectedUnloadedPallet);
+    if(!historyRows.length){
+      selectedUnloadedPallet = '';
+      detailPanel.classList.add('hidden');
+      return;
+    }
+    document.getElementById('unloadedPalletDetailTitle').textContent = selectedUnloadedPallet;
+    document.getElementById('unloadedPalletDetailSub').textContent = historyRows.length + ' audit event(s) found for this pallet.';
+    document.getElementById('unloadedPalletDetailBody').innerHTML = historyRows.slice().reverse().map(h =>
+      '<tr>' +
+        td(h.time) +
+        td(badge(h.action)) +
+        td(h.trailer, 'mono') +
+        td(h.location, 'mono') +
+        td(h.employee, 'mono') +
+        td(h.note) +
+      '</tr>'
+    ).join('');
+    detailPanel.classList.remove('hidden');
+  } else {
+    detailPanel.classList.add('hidden');
+  }
+}
+
+function auditMatches(h){
+  const qEl = document.getElementById('auditSearch');
+  const typeEl = document.getElementById('auditTypeFilter');
+  const q = clean(qEl ? qEl.value : '');
+  const type = clean(typeEl ? typeEl.value : '');
+  const qMatch = !q || Object.values(h).some(v => clean(v).includes(q));
+  const typeMatch = !type || clean(h.action).includes(type);
+  return qMatch && typeMatch;
+}
+
+function renderAuditEvents(){
+  const body = document.getElementById('auditEventsBody');
+  const detailPanel = document.getElementById('auditEventDetailPanel');
+  if(!body) return;
+
+  const rows = state.history
+    .map((h, idx) => ({...h, _idx: idx}))
+    .filter(auditMatches)
+    .reverse();
+
+  body.innerHTML = rows.length ? rows.map(h =>
+    '<tr>' +
+      td(h.time) +
+      td(badge(h.action)) +
+      td(h.trailer, 'mono') +
+      td(h.pallet, 'mono') +
+      td(h.location, 'mono') +
+      td(h.employee, 'mono') +
+      td(h.note) +
+      td('<button class="primary audit-drill-btn" data-index="' + h._idx + '" type="button">View</button>') +
+    '</tr>'
+  ).join('') : '<tr><td colspan="8">No audit events match this filter.</td></tr>';
+
+  if(selectedAuditIndex !== null && state.history[selectedAuditIndex]){
+    const h = state.history[selectedAuditIndex];
+    document.getElementById('auditEventDetailTitle').textContent = h.action;
+    document.getElementById('auditEventDetailSub').textContent = 'Captured at ' + h.time;
+    document.getElementById('auditEventDetailBody').innerHTML =
+      '<tr><th>Time</th>' + td(h.time) + '</tr>' +
+      '<tr><th>Action</th>' + td(badge(h.action)) + '</tr>' +
+      '<tr><th>Trailer</th>' + td(h.trailer, 'mono') + '</tr>' +
+      '<tr><th>Pallet</th>' + td(h.pallet, 'mono') + '</tr>' +
+      '<tr><th>Location/Door</th>' + td(h.location, 'mono') + '</tr>' +
+      '<tr><th>Employee</th>' + td(h.employee, 'mono') + '</tr>' +
+      '<tr><th>Note</th>' + td(h.note) + '</tr>';
+    detailPanel.classList.remove('hidden');
+  } else {
+    detailPanel.classList.add('hidden');
+  }
+}
+
+
+function render(){els.openMetric.textContent=Object.values(state.trailers).filter(t=>t.status==='Open').length;els.loadedMetric.textContent=Object.values(state.trailers).filter(t=>loadedFor(t.trailer).length>0).length;els.removedMetric.textContent=state.movements.filter(r=>r.status==='Unloaded').length;els.eventsMetric.textContent=state.history.length;renderSteps();renderTables();renderLoadedTrailers();renderOpenTrailers();renderUnloadedPallets();renderAuditEvents()}
+function show(screen){if(screen==='load'){state.loadStep=1;state.activeLoadTrailer='';setStatus(els.loadStatus,'Start by scanning or entering a trailer barcode.');els.loadTrailer.value='';els.loadPallet.value=''}if(screen==='unload'){state.unloadStep=1;state.activeUnloadTrailer='';setStatus(els.unloadStatus,'Start by finding a trailer.');els.unloadTrailer.value='';els.unloadPallet.value=''}state.screen=screen;els.homeScreen.classList.toggle('active',screen==='home');els.loadScreen.classList.toggle('active',screen==='load');els.unloadScreen.classList.toggle('active',screen==='unload');els.trackScreen.classList.toggle('active',screen==='track');els.loadedScreen.classList.toggle('active',screen==='loaded');els.openScreen.classList.toggle('active',screen==='open');els.unloadedScreen.classList.toggle('active',screen==='unloaded');els.auditScreen.classList.toggle('active',screen==='audit');const titles={home:['What do you want to do?','Pick a workflow. The app guides the user one step at a time so the scan process is easy to follow and easy to explain.'],load:['Load Trailer','Scan a trailer, add pallets, review, and close the load.'],unload:['Unload Trailer','Select a trailer, scan pallets off, and record their destination.'],track:['Track Trailer','Search trailer and pallet history with a clean audit trail.'],loaded:['Loaded Trailers','View trailers that currently have pallets loaded and drill into pallet details.'],open:['Open Trailers','View active trailers and drill into what is currently loaded.'],unloaded:['Unloaded Pallets','View pallets removed from trailers and drill into their history.'],audit:['Audit Events','Review every timestamped scan, exception, and closeout event.']};els.pageTitle.textContent=titles[screen][0];els.pageSubtitle.textContent=titles[screen][1];render();scrollTo({top:0,behavior:'smooth'})}
+function addDemo(){state.trailers={};state.movements=[];state.history=[];createTrailer('TR-A100','DOOR-12','JSMITH');['PAL-A001','PAL-A002','PAL-A003'].forEach(p=>{state.movements.push({status:'Loaded',trailer:'TR-A100',pallet:p,location:'DOOR-12',employee:'JSMITH',time:now(),note:'Loaded to trailer'});hist('LOAD PALLET','TR-A100',p,'DOOR-12','JSMITH','Pallet loaded.')});state.trailers['TR-A100'].status='Closed';state.trailers['TR-A100'].closedAt=now();hist('CLOSE TRAILER','TR-A100','','DOOR-12','JSMITH','Closed with 3 loaded pallet(s).');createTrailer('TR-B200','DOOR-14','AWILLIAMS');['PAL-B001','PAL-B002'].forEach(p=>{state.movements.push({status:'Loaded',trailer:'TR-B200',pallet:p,location:'DOOR-14',employee:'AWILLIAMS',time:now(),note:'Loaded to trailer'});hist('LOAD PALLET','TR-B200',p,'DOOR-14','AWILLIAMS','Pallet loaded.')});render()}
+function exportCsv(){const rows=[['Time','Action','Trailer','Pallet','Location/Door','Employee','Note'],...state.history.map(h=>[h.time,h.action,h.trailer,h.pallet,h.location,h.employee,h.note])];const csv=rows.map(r=>r.map(v=>{const t=String(v??'');return /[",\n]/.test(t)?'"'+t.replaceAll('"','""')+'"':t}).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='planttrack-audit.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url)}
+function reset(){if(!confirm('Clear all trailer, pallet, and audit data?'))return;state.trailers={};state.movements=[];state.history=[];render()}
+async function stopScanner(show=true){try{if(state.scannerControls){state.scannerControls.stop();state.scannerControls=null}if(els.scannerVideo.srcObject){els.scannerVideo.srcObject.getTracks().forEach(t=>t.stop());els.scannerVideo.srcObject=null}}catch{}if(show)setNotice('Camera stopped.')}
+async function cameras(){if(!state.codeReader)state.codeReader=new BrowserMultiFormatReader();state.devices=await BrowserMultiFormatReader.listVideoInputDevices();els.cameraSelect.innerHTML='';state.devices.forEach((d,i)=>{const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Camera '+(i+1);els.cameraSelect.appendChild(o)});const back=state.devices.find(d=>/back|rear|environment/i.test(d.label||''));state.currentDeviceId=state.currentDeviceId||back?.deviceId||state.devices[0]?.deviceId||'';els.cameraSelect.value=state.currentDeviceId}
+async function startScanner(target){els.scannerTarget.value=target;els.scannerPanel.classList.remove('hidden');setNotice('Starting camera. Approve permission if prompted.');try{if(!state.codeReader)state.codeReader=new BrowserMultiFormatReader();await stopScanner(false);await cameras();state.scannerControls=await state.codeReader.decodeFromVideoDevice(state.currentDeviceId||undefined,els.scannerVideo,(result)=>{if(result)applyScan(result.getText())});setNotice('Camera ready. Point at the barcode or QR code.','good');els.scannerPanel.scrollIntoView({behavior:'smooth',block:'start'})}catch{setNotice('Camera could not start. Use HTTPS/GitHub Pages and allow camera permission.','bad')}}
+function applyScan(v){const s=clean(v),time=Date.now();if(!s||(state.lastScan===s&&time-state.lastScanAt<1600))return;state.lastScan=s;state.lastScanAt=time;const target=els.scannerTarget.value;if(target==='loadTrailer'){els.loadTrailer.value=s;openLoadTrailer();els.scannerTarget.value='loadPallet';setNotice('Scanned trailer '+s+'. Switched to pallet mode.','good')}else if(target==='loadPallet'){els.loadPallet.value=s;loadPallet();setNotice('Scanned pallet '+s+'.','good')}else if(target==='unloadTrailer'){els.unloadTrailer.value=s;findUnloadTrailer();els.scannerTarget.value='unloadPallet';setNotice('Scanned trailer '+s+'. Switched to unload pallet mode.','good')}else{els.unloadPallet.value=s;unloadPallet();setNotice('Scanned pallet '+s+'.','good')}}
+document.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>show(el.dataset.go)));els.openLoadTrailerBtn.addEventListener('click',openLoadTrailer);els.loadPalletBtn.addEventListener('click',loadPallet);els.reviewLoadBtn.addEventListener('click',reviewLoad);els.backToPalletsBtn.addEventListener('click',()=>{state.loadStep=2;render()});els.closeLoadTrailerBtn.addEventListener('click',closeLoadTrailer);els.findUnloadTrailerBtn.addEventListener('click',findUnloadTrailer);els.unloadPalletBtn.addEventListener('click',unloadPallet);els.reviewUnloadBtn.addEventListener('click',()=>{if(state.activeUnloadTrailer){state.unloadStep=3;render()}});els.backToUnloadBtn.addEventListener('click',()=>{state.unloadStep=2;render()});els.loadTrailer.addEventListener('keydown',e=>{if(e.key==='Enter')openLoadTrailer()});els.loadPallet.addEventListener('keydown',e=>{if(e.key==='Enter')loadPallet()});els.unloadTrailer.addEventListener('keydown',e=>{if(e.key==='Enter')findUnloadTrailer()});els.unloadPallet.addEventListener('keydown',e=>{if(e.key==='Enter')unloadPallet()});[els.addDemoBtn,els.trackDemoBtn].forEach(b=>b.addEventListener('click',addDemo));[els.exportBtn,els.trackExportBtn].forEach(b=>b.addEventListener('click',exportCsv));[els.printBtn,els.trackPrintBtn].forEach(b=>b.addEventListener('click',()=>print()));els.resetBtn.addEventListener('click',reset);els.trackSearch.addEventListener('input',render);els.trackFilter.addEventListener('change',render);els.cameraLoadTrailerBtn.addEventListener('click',()=>startScanner('loadTrailer'));els.cameraLoadPalletBtn.addEventListener('click',()=>startScanner('loadPallet'));els.cameraUnloadTrailerBtn.addEventListener('click',()=>startScanner('unloadTrailer'));els.cameraUnloadPalletBtn.addEventListener('click',()=>startScanner('unloadPallet'));els.stopScannerBtn.addEventListener('click',()=>stopScanner(true));els.switchCameraBtn.addEventListener('click',async()=>{if(!state.devices.length)await cameras();const i=state.devices.findIndex(d=>d.deviceId===state.currentDeviceId),n=state.devices[(i+1)%state.devices.length];if(n){state.currentDeviceId=n.deviceId;await startScanner(els.scannerTarget.value)}});els.cameraSelect.addEventListener('change',async()=>{state.currentDeviceId=els.cameraSelect.value;await startScanner(els.scannerTarget.value)});
+document.addEventListener('click', e => {
+  const drill = e.target.closest('.drill-btn');
+  if(drill){
+    selectedLoadedTrailer = drill.dataset.trailer;
+    render();
+    document.getElementById('loadedTrailerDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+});
+
+document.getElementById('closeLoadedDetailBtn')?.addEventListener('click', () => {
+  selectedLoadedTrailer = '';
+  render();
+});
+
+document.getElementById('trackLoadedTrailerBtn')?.addEventListener('click', () => {
+  if(selectedLoadedTrailer){
+    els.trackSearch.value = selectedLoadedTrailer;
+    els.trackFilter.value = 'contents';
+    show('track');
+  }
+});
+
+document.getElementById('unloadLoadedTrailerBtn')?.addEventListener('click', () => {
+  if(selectedLoadedTrailer){
+    show('unload');
+    els.unloadTrailer.value = selectedLoadedTrailer;
+  }
+});
+
+
+document.addEventListener('click', e => {
+  const openDrill = e.target.closest('.open-drill-btn');
+  if(openDrill){
+    selectedOpenTrailer = openDrill.dataset.trailer;
+    render();
+    document.getElementById('openTrailerDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  const unloadedDrill = e.target.closest('.unloaded-drill-btn');
+  if(unloadedDrill){
+    selectedUnloadedPallet = unloadedDrill.dataset.pallet;
+    render();
+    document.getElementById('unloadedPalletDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+
+  const auditDrill = e.target.closest('.audit-drill-btn');
+  if(auditDrill){
+    selectedAuditIndex = Number(auditDrill.dataset.index);
+    render();
+    document.getElementById('auditEventDetailPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+});
+
+document.getElementById('closeOpenDetailBtn')?.addEventListener('click', () => {
+  selectedOpenTrailer = '';
+  render();
+});
+
+document.getElementById('closeUnloadedDetailBtn')?.addEventListener('click', () => {
+  selectedUnloadedPallet = '';
+  render();
+});
+
+document.getElementById('closeAuditDetailBtn')?.addEventListener('click', () => {
+  selectedAuditIndex = null;
+  render();
+});
+
+document.getElementById('trackOpenTrailerBtn')?.addEventListener('click', () => {
+  if(selectedOpenTrailer){
+    els.trackSearch.value = selectedOpenTrailer;
+    els.trackFilter.value = 'contents';
+    show('track');
+  }
+});
+
+document.getElementById('unloadOpenTrailerBtn')?.addEventListener('click', () => {
+  if(selectedOpenTrailer){
+    show('unload');
+    els.unloadTrailer.value = selectedOpenTrailer;
+  }
+});
+
+document.getElementById('trackUnloadedPalletBtn')?.addEventListener('click', () => {
+  if(selectedUnloadedPallet){
+    els.trackSearch.value = selectedUnloadedPallet;
+    els.trackFilter.value = 'contents';
+    show('track');
+  }
+});
+
+document.getElementById('trackAuditTrailerBtn')?.addEventListener('click', () => {
+  const h = selectedAuditIndex !== null ? state.history[selectedAuditIndex] : null;
+  if(h && h.trailer){
+    els.trackSearch.value = h.trailer;
+    els.trackFilter.value = 'contents';
+    show('track');
+  }
+});
+
+document.getElementById('trackAuditPalletBtn')?.addEventListener('click', () => {
+  const h = selectedAuditIndex !== null ? state.history[selectedAuditIndex] : null;
+  if(h && h.pallet){
+    els.trackSearch.value = h.pallet;
+    els.trackFilter.value = 'contents';
+    show('track');
+  }
+});
+
+document.getElementById('auditSearch')?.addEventListener('input', render);
+document.getElementById('auditTypeFilter')?.addEventListener('change', render);
+
+render();
+</script></body></html>
